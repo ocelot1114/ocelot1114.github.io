@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>青年生存状态自评量表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .instructions h3 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .dimension-container {
+            margin-bottom: 40px;
+        }
+        
+        .dimension-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .dimension-name {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .dimension-number {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 12px;
+            font-weight: bold;
+        }
+        
+        .rating-options {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .rating-option {
+            flex: 1;
+            min-width: 180px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e9ecef;
+        }
+        
+        .rating-option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-3px);
+        }
+        
+        .rating-option.selected {
+            border-color: #3498db;
+            background-color: #e3f2fd;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.2);
+        }
+        
+        .rating-score {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .rating-desc {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        .current-selection {
+            background-color: #f1f8ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            border-left: 4px solid #3498db;
+        }
+        
+        .current-selection.show {
+            display: block;
+        }
+        
+        .selection-text {
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .selection-score {
+            color: #3498db;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-reset {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border: 2px solid #dee2e6;
+        }
+        
+        .btn-reset:hover {
+            background-color: #e9ecef;
+        }
+        
+        .btn-calculate {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-calculate:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .result-container {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .result-container.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .result-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .total-score {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .score-range {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .dimension-score {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dimension-score-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .dimension-score-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .dimension-score-value {
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .score-bar-container {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .score-bar {
+            height: 100%;
+            background-color: #3498db;
+            border-radius: 5px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .interpretation {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .interpretation h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .interpretation p {
+            margin-bottom: 15px;
+        }
+        
+        .radar-chart-container {
+            width: 100%;
+            height: 400px;
+            margin: 30px 0;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .rating-options {
+                flex-direction: column;
+            }
+            
+            .rating-option {
+                min-width: 100%;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .score-breakdown {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>青年生存状态自评量表</h1>
+            <p class="subtitle">从九个维度全面评估您的当前状态：生理健康、心理健康、财务支持、魅力、学历、心智、社交、爱好、意识</p>
+        </header>
+        
+        <div class="instructions">
+            <h3>使用说明</h3>
+            <p>1. 请根据您目前的实际状况，在每个维度中选择最符合的分数（1-5分）。</p>
+            <p>2. 每个分数都有对应的详细解读，点击分数选项可查看。</p>
+            <p>3. 完成所有九个维度的选择后，点击"计算总分"查看详细分析。</p>
+            <p>4. 测试结果仅供参考，可定期（如每半年）重新评估以追踪成长轨迹。</p>
+        </div>
+        
+        <div id="dimensions-list">
+            <!-- 维度将通过JavaScript动态生成 -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-reset" id="reset-btn">重置所有选择</button>
+            <button class="btn btn-calculate" id="calculate-btn">计算总分</button>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <div class="result-header">
+                <div class="total-score" id="total-score">0</div>
+                <div class="score-range">总分范围：9-45分</div>
+            </div>
+            
+            <div class="score-breakdown" id="score-breakdown">
+                <!-- 各维度分数详情将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="radar-chart-container">
+                <canvas id="radar-chart"></canvas>
+            </div>
+            
+            <div class="interpretation" id="interpretation">
+                <!-- 解读内容将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 青年生存状态量表 | 本量表仅供参考，不作为专业诊断依据</p>
+            <p>若某维度评分长期偏低且影响生活，建议寻求相应领域专业支持</p>
+        </footer>
+    </div>
+
+    <!-- 引入Chart.js用于绘制雷达图 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // 量表数据
+        const dimensions = [
+            {
+                id: 'physique',
+                name: '生理健康',
+                descriptions: [
+                    '长期患有慢性疾病或身体不适，精力严重不足，日常行动常受影响，基本生理功能紊乱。',
+                    '体质较差，易疲劳，常有小病小痛，缺乏锻炼，精力仅能维持基本生活需求。',
+                    '身体健康状况一般，无重大疾病，但体能普通，精力可应对日常工作学习，但容易在压力下疲惫。',
+                    '身体健康良好，有规律锻炼习惯，体能较好，精力充沛，能适应较高强度工作学习。',
+                    '体质优异，耐力、力量、柔韧性等综合体能突出，精力旺盛，恢复快，极少生病。'
+                ]
+            },
+            {
+                id: 'mental',
+                name: '心理健康',
+                descriptions: [
+                    '长期处于焦虑、抑郁或情绪失控状态，无法自我调节，社交与生活功能严重受损。',
+                    '情绪波动较大，经常感到压力、迷茫或自卑，抗挫折能力弱，需要外部支持才能缓解情绪问题。',
+                    '情绪基本稳定，能应对日常压力，但遇到较大挑战时容易消极，有一定自我调节能力。',
+                    '情绪稳定且积极，抗压能力较强，能较好应对挫折，有明确的心理调节方法，心态开放。',
+                    '心理韧性极强，能从容应对高压与变故，自我认知清晰，内在能量充沛，善于转化负面情绪。'
+                ]
+            },
+            {
+                id: 'finance',
+                name: '财务支持',
+                descriptions: [
+                    '生活费非常紧张，时常入不敷出，无任何兼职或其他收入，家庭经济困难，无任何财产支持。',
+                    '生活费基本够用但拮据，无长期兼职收入，家庭经济普通，无力承担较大意外开支。',
+                    '生活费较充足，偶有兼职或其他小额收入，家庭经济尚可，但短期内无力支持购房购车等大额支出。',
+                    '生活费充裕，有稳定的兼职或实习收入，具备初步理财意识；家庭经济良好，能在未来提供购房、购车等方面的启动支持。',
+                    '经济高度自主或家庭支持坚实。拥有可持续的兼职/创业收入；家庭经济雄厚，已为其备好房产、车辆等实质资产。'
+                ]
+            },
+            {
+                id: 'charm',
+                name: '魅力',
+                descriptions: [
+                    '体型、面容、皮肤、体味有明显缺陷，气质引起他人不适，即使主动社交也常被回避。',
+                    '外形或气质某方面有明显不足，社交吸引力弱，需主动发起互动才可能获得回应。',
+                    '外形气质普通，无明显短板也无突出亮点，属于生活中常见的"普通人"，社交中不会引起特别注意。',
+                    '外形、气质较好，在社交环境中容易给人留下正面印象，偶尔会被主动示好或青睐。',
+                    '外形、气质出众，体态、谈吐、装扮具有独特吸引力，常成为社交焦点，容易获得他人好感与关注。'
+                ]
+            },
+            {
+                id: 'education',
+                name: '学历',
+                descriptions: [
+                    '基础教育未完成或无正式学历，在知识型社会中明显受限。',
+                    '具备基础教育学历，但缺乏专业技能或进一步教育背景，职业选择面窄。',
+                    '拥有大专或普通本科学历，具备一定专业知识，能满足多数基础职业要求。',
+                    '拥有重点本科或硕士学历，专业知识扎实，在就业市场具备较强竞争力。',
+                    '拥有顶尖院校博士或博士后学历，或在专业领域有突出学术成果，学历成为重要的身份背书与资源入口。'
+                ]
+            },
+            {
+                id: 'mind',
+                name: '心智',
+                descriptions: [
+                    '思维僵化，认知狭隘，难以理解复杂问题，缺乏逻辑与判断力，易被误导或情绪主导决策。',
+                    '思考能力较弱，看待问题非黑即白，学习与理解速度较慢，决策时常犹豫或冲动。',
+                    '具备基本逻辑与分析能力，能处理一般性问题，有一定学习意愿，但深度思考与系统思维不足。',
+                    '思维清晰，善于分析与整合信息，能多角度看待问题，学习能力强，决策较理性。',
+                    '具有系统化、批判性思维，能洞察事物本质与规律，善于创新与战略思考，心智成熟度显著高于同龄人。'
+                ]
+            },
+            {
+                id: 'social',
+                name: '社交',
+                descriptions: [
+                    '社交孤立，几乎无稳定人际关系，难以建立或维持基本社交联系，常感到被排斥。',
+                    '社交圈极小，仅有个别亲密关系，社交活动被动，难以融入新环境或群体。',
+                    '拥有少量但稳定的朋友/熟人圈，能进行日常社交，但社交深度与广度有限，网络资源一般。',
+                    '社交圈较广，能主动建立良性人际关系，在不同群体中适应良好，具备一定人脉资源。',
+                    '社交能力出色，人脉网络广泛且优质，善于链接资源，能成为群体中的纽带或领导者，社交资本丰厚。'
+                ]
+            },
+            {
+                id: 'hobby',
+                name: '爱好',
+                descriptions: [
+                    '无任何长期投入的爱好，业余时间空虚，生活单调乏味。',
+                    '有偶尔的休闲活动，但未形成稳定爱好，缺乏深度与创造性。',
+                    '有1-2项固定爱好，能从中获得放松与乐趣，但投入时间与深度有限。',
+                    '有多元化且持续的爱好，并在某些领域有较好积累，爱好成为生活的重要调剂与成就感来源。',
+                    '有深度沉浸且具有创造性/专业性的爱好，甚至能通过爱好创造价值或形成个人品牌。'
+                ]
+            },
+            {
+                id: 'consciousness',
+                name: '意识',
+                descriptions: [
+                    '缺乏自我认知与社会认知，思维混沌，对人生无规划，随波逐流，容易被外界操控。',
+                    '对自我和外部世界认知模糊，有初步思考但常陷入困惑，人生目标不明确。',
+                    '对自我优势劣势有一定了解，对社会运行有基本认知，有短期目标但长远方向尚不清晰。',
+                    '自我认知清晰，了解社会趋势与规则，有较为明确的人生规划，并能主动调整行动以实现目标。',
+                    '具有深刻的自我觉察与哲学性思考，能洞见时代趋势与个人使命，思想具有前瞻性，并以此指导长期人生设计。'
+                ]
+            }
+        ];
+
+        // 存储用户选择的分数
+        let userScores = {};
+        
+        // 初始化用户分数
+        dimensions.forEach(dim => {
+            userScores[dim.id] = 0; // 0表示未选择
+        });
+        
+        // 生成维度HTML
+        function renderDimensions() {
+            const container = document.getElementById('dimensions-list');
+            container.innerHTML = '';
+            
+            dimensions.forEach((dim, index) => {
+                const dimensionElement = document.createElement('div');
+                dimensionElement.className = 'dimension-container';
+                dimensionElement.id = `dimension-${dim.id}`;
+                
+                let optionsHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const isSelected = userScores[dim.id] === i;
+                    optionsHTML += `
+                        <div class="rating-option ${isSelected ? 'selected' : ''}" data-dim="${dim.id}" data-score="${i}">
+                            <div class="rating-score">${i}分</div>
+                            <div class="rating-desc">${dim.descriptions[i-1].substring(0, 60)}...</div>
+                        </div>
+                    `;
+                }
+                
+                dimensionElement.innerHTML = `
+                    <div class="dimension-title">
+                        <span class="dimension-number">${index + 1}</span>
+                        <span class="dimension-name">${dim.name}</span>
+                    </div>
+                    <div class="rating-options">
+                        ${optionsHTML}
+                    </div>
+                    <div class="current-selection ${userScores[dim.id] > 0 ? 'show' : ''}" id="selection-${dim.id}">
+                        <span class="selection-text">当前选择：</span>
+                        <span class="selection-score">${userScores[dim.id] > 0 ? userScores[dim.id] + '分' : '未选择'}</span>
+                        <p>${userScores[dim.id] > 0 ? dim.descriptions[userScores[dim.id]-1] : ''}</p>
+                    </div>
+                `;
+                
+                container.appendChild(dimensionElement);
+            });
+            
+            // 为所有选项添加点击事件
+            document.querySelectorAll('.rating-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const dimId = this.getAttribute('data-dim');
+                    const score = parseInt(this.getAttribute('data-score'));
+                    
+                    // 更新用户分数
+                    userScores[dimId] = score;
+                    
+                    // 更新UI显示
+                    updateSelectionDisplay(dimId, score);
+                    
+                    // 更新选项选中状态
+                    document.querySelectorAll(`[data-dim="${dimId}"]`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                });
+            });
+        }
+        
+        // 更新选择显示
+        function updateSelectionDisplay(dimId, score) {
+            const selectionElement = document.getElementById(`selection-${dimId}`);
+            const dim = dimensions.find(d => d.id === dimId);
+            
+            selectionElement.innerHTML = `
+                <span class="selection-text">当前选择：</span>
+                <span class="selection-score">${score}分</span>
+                <p>${dim.descriptions[score-1]}</p>
+            `;
+            
+            selectionElement.classList.add('show');
+        }
+        
+        // 计算总分
+        function calculateTotalScore() {
+            let total = 0;
+            let allSelected = true;
+            
+            for (const dimId in userScores) {
+                const score = userScores[dimId];
+                if (score === 0) {
+                    allSelected = false;
+                } else {
+                    total += score;
+                }
+            }
+            
+            return { total, allSelected };
+        }
+        
+        // 显示结果
+        function showResults() {
+            const { total, allSelected } = calculateTotalScore();
+            
+            if (!allSelected) {
+                alert('请完成所有九个维度的评分后再计算总分。');
+                return;
+            }
+            
+            // 更新总分显示
+            document.getElementById('total-score').textContent = total;
+            
+            // 生成各维度分数详情
+            const breakdownContainer = document.getElementById('score-breakdown');
+            breakdownContainer.innerHTML = '';
+            
+            dimensions.forEach(dim => {
+                const score = userScores[dim.id];
+                const percentage = (score / 5) * 100;
+                
+                const dimensionScoreElement = document.createElement('div');
+                dimensionScoreElement.className = 'dimension-score';
+                dimensionScoreElement.innerHTML = `
+                    <div class="dimension-score-header">
+                        <span class="dimension-score-name">${dim.name}</span>
+                        <span class="dimension-score-value">${score}/5</span>
+                    </div>
+                    <div class="score-bar-container">
+                        <div class="score-bar" style="width: ${percentage}%"></div>
+                    </div>
+                    <div class="rating-desc">${dim.descriptions[score-1]}</div>
+                `;
+                
+                breakdownContainer.appendChild(dimensionScoreElement);
+            });
+            
+            // 生成雷达图
+            renderRadarChart();
+            
+            // 生成解读
+            generateInterpretation(total);
+            
+            // 显示结果容器
+            document.getElementById('result-container').classList.add('show');
+            
+            // 滚动到结果区域
+            document.getElementById('result-container').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+            
+            // 延迟执行进度条动画
+            setTimeout(() => {
+                document.querySelectorAll('.score-bar').forEach(bar => {
+                    bar.style.transition = 'width 1s ease-in-out';
+                });
+            }, 100);
+        }
+        
+        // 生成雷达图
+        function renderRadarChart() {
+            const ctx = document.getElementById('radar-chart').getContext('2d');
+            
+            // 如果已有图表实例，则销毁
+            if (window.radarChart) {
+                window.radarChart.destroy();
+            }
+            
+            const labels = dimensions.map(dim => dim.name);
+            const scores = dimensions.map(dim => userScores[dim.id]);
+            
+            window.radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '您的得分',
+                        data: scores,
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        pointBackgroundColor: 'rgba(52, 152, 219, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 生成解读
+        function generateInterpretation(totalScore) {
+            const interpretationContainer = document.getElementById('interpretation');
+            
+            let level, description, suggestions;
+            
+            if (totalScore <= 18) {
+                level = "待关注阶段";
+                description = "您的总分较低，表明在多个维度上可能存在较大提升空间。这可能意味着您正面临一些挑战或处于转型期。";
+                suggestions = "建议从最薄弱的1-2个维度开始，设定小目标逐步改善。考虑寻求朋友、家人或专业人士的支持。";
+            } else if (totalScore <= 27) {
+                level = "发展期";
+                description = "您的总分处于中等水平，部分维度表现良好，但也有需要提升的方面。这是大多数青年人常见的状态。";
+                suggestions = "可以聚焦于提升中等分数（3分）的维度，将其发展为优势领域。同时保持已有优势维度的稳定发展。";
+            } else if (totalScore <= 36) {
+                level = "稳定成长阶段";
+                description = "您的总分较高，在多个维度上表现良好，整体生存状态较为平衡和健康。";
+                suggestions = "继续保持现有优势，同时可以尝试将高分数维度（4-5分）发展为个人品牌或核心竞争力。";
+            } else {
+                level = "卓越阶段";
+                description = "您的总分很高，在大多数维度上都表现出色，生存状态非常健康和积极。";
+                suggestions = "考虑如何利用您的全面优势创造更大价值，或将经验分享给他人。同时注意保持各维度的平衡发展。";
+            }
+            
+            // 找出最高分和最低分的维度
+            let maxScore = 0, minScore = 6;
+            let maxDim = '', minDim = '';
+            
+            dimensions.forEach(dim => {
+                const score = userScores[dim.id];
+                if (score > maxScore) {
+                    maxScore = score;
+                    maxDim = dim.name;
+                }
+                if (score < minScore) {
+                    minScore = score;
+                    minDim = dim.name;
+                }
+            });
+            
+            interpretationContainer.innerHTML = `
+                <h3>结果解读与建议</h3>
+                <p><strong>总分：${totalScore}/45</strong> - <strong>${level}</strong></p>
+                <p>${description}</p>
+                <p><strong>您的优势维度：</strong>${maxDim}（${maxScore}/5分）</p>
+                <p><strong>可提升的维度：</strong>${minDim}（${minScore}/5分）</p>
+                <p><strong>发展建议：</strong>${suggestions}</p>
+                <p><strong>定期评估：</strong>建议每3-6个月重新进行一次评估，追踪自己在各维度上的变化，及时调整发展策略。</p>
+            `;
+        }
+        
+        // 重置所有选择
+        function resetAllSelections() {
+            dimensions.forEach(dim => {
+                userScores[dim.id] = 0;
+            });
+            
+            renderDimensions();
+            
+            // 隐藏结果
+            document.getElementById('result-container').classList.remove('show');
+        }
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            renderDimensions();
+            
+            // 绑定计算按钮事件
+            document.getElementById('calculate-btn').addEventListener('click', showResults);
+            
+            // 绑定重置按钮事件
+            document.getElementById('reset-btn').addEventListener('click', resetAllSelections);
+        });
+    </script>
+</body>
+</html>
